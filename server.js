@@ -21,25 +21,25 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const envPath = path.join(__dirname, '.env');
-console.log('📁 Loading .env from:', envPath);
+('📁 Loading .env from:', envPath);
 
 const result = dotenv.config({ path: envPath });
 if (result.error) {
     console.error('❌ Error loading .env file:', result.error.message);
 } else {
-    console.log('✅ .env file loaded successfully');
+    ('✅ .env file loaded successfully');
 }
 
 // ⚠️ CRITICAL: Verify environment variables loaded before proceeding
-console.log('\n📋 Environment Variables Verification:');
-console.log('PORT:', process.env.PORT || '5000');
-console.log('NODE_ENV:', process.env.NODE_ENV || 'development');
-console.log('MONGODB_URI:', process.env.MONGODB_URI ? '✅ Set' : '❌ NOT SET');
-console.log('CLOUDINARY_CLOUD_NAME:', process.env.CLOUDINARY_CLOUD_NAME ? '✅ Set' : '❌ NOT SET');
-console.log('CLOUDINARY_API_KEY:', process.env.CLOUDINARY_API_KEY ? '✅ Set' : '❌ NOT SET');
-console.log('CLOUDINARY_API_SECRET:', process.env.CLOUDINARY_API_SECRET ? '✅ Set' : '❌ NOT SET');
-console.log('JWT_SECRET:', process.env.JWT_SECRET ? '✅ Set' : '❌ NOT SET');
-console.log('---\n');
+('\n📋 Environment Variables Verification:');
+('PORT:', process.env.PORT || '5000');
+('NODE_ENV:', process.env.NODE_ENV || 'development');
+('MONGODB_URI:', process.env.MONGODB_URI ? '✅ Set' : '❌ NOT SET');
+('CLOUDINARY_CLOUD_NAME:', process.env.CLOUDINARY_CLOUD_NAME ? '✅ Set' : '❌ NOT SET');
+('CLOUDINARY_API_KEY:', process.env.CLOUDINARY_API_KEY ? '✅ Set' : '❌ NOT SET');
+('CLOUDINARY_API_SECRET:', process.env.CLOUDINARY_API_SECRET ? '✅ Set' : '❌ NOT SET');
+('JWT_SECRET:', process.env.JWT_SECRET ? '✅ Set' : '❌ NOT SET');
+('---\n');
 
 import express from 'express';
 import mongoose from 'mongoose';
@@ -62,6 +62,11 @@ import patientRoutes from './routes/patients.js';
 import authRoutes from './routes/auth.js';
 import labRoutes from './routes/labs.js';
 import employeeRoutes from './routes/employees.js';
+import invoiceRoutes from './routes/invoices.js';
+import roomRoutes from './routes/rooms.js';
+import appointmentRoutes from './routes/appointments.js';
+import medicineRoutes from './routes/medicines.js';
+import leaveRoutes from './routes/leaves.js';
 
 const PORT = process.env.PORT || 5000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -228,6 +233,11 @@ app.use('/api/auth', authRoutes);
 app.use('/api/patients', patientRoutes);
 app.use('/api/labs', labRoutes);
 app.use('/api/employees', employeeRoutes);
+app.use('/api/invoices', invoiceRoutes);
+app.use('/api/rooms', roomRoutes);
+app.use('/api/appointments', appointmentRoutes);
+app.use('/api/medicines', medicineRoutes);
+app.use('/api/leaves', leaveRoutes);
 
 // ==================== 404 HANDLER ====================
 app.use((req, res) => {

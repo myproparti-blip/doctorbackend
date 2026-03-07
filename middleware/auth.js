@@ -30,7 +30,10 @@ const authMiddleware = (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
-    req.user = decoded;
+    req.user = {
+      ...decoded,
+      _id: decoded.userId // Map userId to _id for compatibility
+    };
     next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {

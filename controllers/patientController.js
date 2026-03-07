@@ -426,8 +426,7 @@ const updatePatient = asyncHandler(async (req, res) => {
             })
                 .populate('address')
                 .populate('allergies')
-                .populate('emergencyContact')
-                .lean(),
+                .populate('emergencyContact'),
             10000,
             'updatePatient.update'
         ),
@@ -455,7 +454,7 @@ const deletePatient = asyncHandler(async (req, res) => {
     // CRITICAL: Verify ownership before delete with retry and timeout
     const patient = await withDatabaseRetry(
         () => withMongooseTimeout(
-            Patient.findOne({ _id: id, createdBy: userId }),
+            Patient.findOne({ _id: id, createdBy: userId }).lean(),
             5000,
             'deletePatient.verifyOwnership'
         ),
@@ -494,7 +493,7 @@ const addMedication = asyncHandler(async (req, res) => {
     // CRITICAL: Verify ownership before adding medication with retry and timeout
     const patient = await withDatabaseRetry(
         () => withMongooseTimeout(
-            Patient.findOne({ _id: id, createdBy: userId }),
+            Patient.findOne({ _id: id, createdBy: userId }).lean(),
             5000,
             'addMedication.verifyOwnership'
         ),

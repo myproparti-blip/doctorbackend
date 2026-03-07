@@ -11,13 +11,13 @@ export const configureCloudinary = () => {
     }
     isConfigured = true;
 
-    console.log('\n🔍 Cloudinary Configuration Debug:');
-    console.log('CLOUDINARY_CLOUD_NAME:', process.env.CLOUDINARY_CLOUD_NAME ? '✅ Set' : '❌ NOT SET');
-    console.log('CLOUDINARY_API_KEY:', process.env.CLOUDINARY_API_KEY ? '✅ Set' : '❌ NOT SET');
-    console.log('CLOUDINARY_API_SECRET:', process.env.CLOUDINARY_API_SECRET ? '✅ Set' : '❌ NOT SET');
-    console.log('NODE_ENV:', process.env.NODE_ENV);
-    console.log('All env keys:', Object.keys(process.env).filter(k => k.includes('CLOUD')));
-    console.log('---\n');
+    ('\n🔍 Cloudinary Configuration Debug:');
+    ('CLOUDINARY_CLOUD_NAME:', process.env.CLOUDINARY_CLOUD_NAME ? '✅ Set' : '❌ NOT SET');
+    ('CLOUDINARY_API_KEY:', process.env.CLOUDINARY_API_KEY ? '✅ Set' : '❌ NOT SET');
+    ('CLOUDINARY_API_SECRET:', process.env.CLOUDINARY_API_SECRET ? '✅ Set' : '❌ NOT SET');
+    ('NODE_ENV:', process.env.NODE_ENV);
+    ('All env keys:', Object.keys(process.env).filter(k => k.includes('CLOUD')));
+    ('---\n');
 
     if (!process.env.CLOUDINARY_CLOUD_NAME) {
         console.warn('⚠️ CLOUDINARY_CLOUD_NAME not set in .env');
@@ -36,7 +36,7 @@ export const configureCloudinary = () => {
     });
 
     if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY) {
-        console.log('✅ Cloudinary configured successfully');
+        ('✅ Cloudinary configured successfully');
     }
 };
 
@@ -49,14 +49,14 @@ export const uploadToCloudinary = async (base64Data, filename) => {
     }
 
     try {
-        console.log(`📤 Uploading to Cloudinary: ${filename}`);
+        (`📤 Uploading to Cloudinary: ${filename}`);
         const result = await cloudinary.uploader.upload(`data:image/png;base64,${base64Data}`, {
             folder: 'doctor-app/labs',
             public_id: filename.replace(/\.[^/.]+$/, ''), // Remove file extension
             resource_type: 'auto',
         });
 
-        console.log(`✅ Uploaded successfully: ${result.secure_url}`);
+        (`✅ Uploaded successfully: ${result.secure_url}`);
         return {
             success: true,
             url: result.secure_url,

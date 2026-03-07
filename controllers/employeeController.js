@@ -235,7 +235,7 @@ export const updateEmployee = asyncHandler(async (req, res) => {
   if (email && email.toLowerCase() !== employee.email) {
     const existingEmployee = await withDatabaseRetry(
       () => withMongooseTimeout(
-        Employee.findOne({ email: email.toLowerCase() }),
+        Employee.findOne({ email: email.toLowerCase() }).lean(),
         5000,
         'updateEmployee.checkEmail'
       ),
@@ -302,7 +302,7 @@ export const deleteEmployee = asyncHandler(async (req, res) => {
   // First fetch to check authorization before deleting using retry and timeout
   const employee = await withDatabaseRetry(
     () => withMongooseTimeout(
-      Employee.findById(id),
+      Employee.findById(id).lean(),
       5000,
       'deleteEmployee.findById'
     ),

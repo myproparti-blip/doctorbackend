@@ -2,72 +2,100 @@ import mongoose from 'mongoose';
 
 const appointmentSchema = new mongoose.Schema(
   {
+    appointmentNumber: {
+      type: String,
+      unique: true,
+      required: [true, 'Appointment number is required'],
+      index: true,
+    },
     patientId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Patient',
-      required: false,
+      required: [true, 'Patient ID is required'],
+      index: true,
     },
-    patientName: {
-      type: String,
-      required: true,
+    doctorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Employee',
+      required: [true, 'Doctor ID is required'],
+      index: true,
     },
-    doctorName: {
+    department: {
       type: String,
-      required: true,
+      required: [true, 'Department is required'],
+      index: true,
     },
     appointmentDate: {
       type: Date,
-      required: true,
+      required: [true, 'Appointment date is required'],
+      index: true,
+      validate: {
+        validator: function (value) {
+          return value > new Date();
+        },
+        message: 'Appointment date must be in the future',
+      },
     },
-    time: {
-      type: String,
-      required: true,
+    timeSlot: {
+      startTime: {
+        type: String,
+        required: [true, 'Start time is required'],
+        match: [/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'Invalid time format (HH:MM)'],
+      },
+      endTime: {
+        type: String,
+        required: [true, 'End time is required'],
+        match: [/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'Invalid time format (HH:MM)'],
+      },
     },
-    type: {
-      type: String,
-      enum: ['Follow-up', 'Consultation', 'Check-in', 'Initial Visit'],
-      default: 'Follow-up',
-    },
+    reason: String,
     status: {
       type: String,
-      enum: ['confirmed', 'pending', 'cancelled', 'completed', 'no-show'],
-      default: 'pending',
+      enum: ['scheduled', 'confirmed', 'in-progress', 'completed', 'cancelled', 'no-show'],
+      default: 'scheduled',
+      index: true,
     },
-    duration: {
-      type: Number,
-      default: 30, // in minutes
-    },
-    location: {
-      type: String,
-      required: true,
-    },
-    notes: String,
-    reason: String,
-    reasonForVisit: String,
-    symptoms: [String],
-    reminderSent: {
+    consultationNotes: String,
+    prescriptions: [
+      {
+        medicine: String,
+        dosage: String,
+        duration: String,
+        notes: String,
+      },
+    ],
+    followUpRequired: {
       type: Boolean,
       default: false,
     },
-    cancellationReason: String,
-    completionNotes: String,
+    followUpDate: Date,
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
   },
   { timestamps: true }
 );
 
-// Performance Indexes
-appointmentSchema.index({ patientId: 1 });
-appointmentSchema.index({ status: 1 });
-appointmentSchema.index({ appointmentDate: 1 });
-appointmentSchema.index({ doctorName: 1 });
-appointmentSchema.index({ createdAt: -1 });
+// Validate time slot
+appointmentSchema.pre('save', function (next) {
+  if (this.timeSlot.startTime >= this.timeSlot.endTime) {
+    next(new Error('End time must be after start time'));
+  }
+  next();
+});
 
-// Compound indexes for common queries
+// Indexes for performance
 appointmentSchema.index({ patientId: 1, appointmentDate: -1 });
-appointmentSchema.index({ status: 1, appointmentDate: -1 });
+appointmentSchema.index({ doctorId: 1, appointmentDate: 1 });
 appointmentSchema.index({ appointmentDate: 1, status: 1 });
-
-// TTL index for auto-deleting old records (optional - delete after 5 years)
-appointmentSchema.index({ createdAt: 1 }, { expireAfterSeconds: 157680000 });
+appointmentSchema.index({ department: 1, appointmentDate: 1 });
+appointmentSchema.index({
+  appointmentDate: 1,
+  'timeSlot.startTime': 1,
+  'timeSlot.endTime': 1,
+  doctorId: 1,
+});
 
 export default mongoose.model('Appointment', appointmentSchema);
