@@ -79,10 +79,17 @@ const roomSchema = new mongoose.Schema(
 
 // Validation: Check if room can accept more patients
 roomSchema.pre('save', function (next) {
+  console.log('=== ROOM PRE-SAVE HOOK ===');
+  console.log('assignedPatients before save:', JSON.stringify(this.assignedPatients, null, 2));
+  console.log('bedCapacity:', this.bedCapacity);
+  
   if (this.assignedPatients.length > this.bedCapacity) {
+    console.log('Error: More patients than bed capacity');
     next(new Error('Cannot assign more patients than bed capacity'));
   }
+  
   this.bedsOccupied = this.assignedPatients.length;
+  console.log('bedsOccupied set to:', this.bedsOccupied);
   
   // Only auto-update status for occupied/available, not for maintenance/closed which are manual
   if (this.status !== 'maintenance' && this.status !== 'closed') {
@@ -94,6 +101,9 @@ roomSchema.pre('save', function (next) {
       this.status = 'occupied';
     }
   }
+  
+  console.log('Final assignedPatients before save:', JSON.stringify(this.assignedPatients, null, 2));
+  console.log('=== END ROOM PRE-SAVE ===');
   next();
 });
 
